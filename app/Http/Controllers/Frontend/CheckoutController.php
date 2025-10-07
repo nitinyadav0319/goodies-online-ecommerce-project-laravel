@@ -159,6 +159,8 @@ class CheckoutController extends Controller
             $order->order_group_id  = $orderGroup->id;
             $order->shop_id         = $carts[0]->product_variation->product->shop_id;
             $order->user_id         = $userId;
+             $order->vendor_id       = $product->vendor_id;   // add this
+    $order->product_id      = $product->id;          // add this
             $order->location_id     = session('stock_location_id');
             if (getCoupon() != '') {
                 $order->applied_coupon_code         = getCoupon();
@@ -185,12 +187,28 @@ class CheckoutController extends Controller
             foreach ($carts as $cart) {
                 $orderItem                       = new OrderItem;
                 $orderItem->order_id             = $order->id;
+                $orderItem->vendor_id = $product->vendor_id;
                 $orderItem->product_variation_id = $cart->product_variation_id;
                 $orderItem->qty                  = $cart->qty;
                 $orderItem->location_id     = session('stock_location_id');
                 $orderItem->unit_price           = variationDiscountedPrice($cart->product_variation->product, $cart->product_variation);
                 $orderItem->total_tax            = variationTaxAmount($cart->product_variation->product, $cart->product_variation);
                 $orderItem->total_price          = $orderItem->unit_price * $orderItem->qty;
+$product = $cart->product_variation->product;
+
+if ($product->vendor_id && $product->vendor_id != auth()->id()) {
+    // Vendor product
+    $category = $product->categories->first(); // ya primary category
+    $commissionRate = $category->commission_percentage ?? 0;
+
+    $orderItem->admin_commission = ($orderItem->total_price * $commissionRate) / 100;
+    $orderItem->vendor_earning = $orderItem->total_price - $orderItem->admin_commission;
+} else {
+    // Admin product
+    $orderItem->admin_commission = $orderItem->total_price;
+    $orderItem->vendor_earning = 0;
+}
+
                 $orderItem->save();
 
                 $product = $cart->product_variation->product;

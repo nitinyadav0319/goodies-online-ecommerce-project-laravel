@@ -160,21 +160,28 @@
                                                     <i data-feather="more-vertical"></i>
                                                 </button>
                                                 <div class="dropdown-menu dropdown-menu-end shadow">
-                                                    @can('edit_products')
-                                                        <a class="dropdown-item"
-                                                            href="{{ route('admin.products.edit', ['id' => $product->id, 'lang_key' => env('DEFAULT_LANGUAGE')]) }}&localize">
-                                                            <i data-feather="edit-3" class="me-2"></i>{{ localize('Edit') }}
-                                                        </a>
-                                                    @endcan
+    @can('edit_products')
+        <a class="dropdown-item"
+           href="{{ route('admin.products.edit', ['id' => $product->id, 'lang_key' => env('DEFAULT_LANGUAGE')]) }}&localize">
+            <i data-feather="edit-3" class="me-2"></i>{{ localize('Edit') }}
+        </a>
+    @endcan
 
-                                                    <a class="dropdown-item"
-                                                        href="{{ route('products.show', $product->slug) }}"
-                                                        target="_blank">
-                                                        <i data-feather="eye"
-                                                            class="me-2"></i>{{ localize('View Details') }}
-                                                    </a>
-                                                </div>
-                                            </div>
+    <a class="dropdown-item"
+       href="{{ route('products.show', $product->slug) }}"
+       target="_blank">
+        <i data-feather="eye" class="me-2"></i>{{ localize('View Details') }}
+    </a>
+
+    @can('delete_products')
+        <a class="dropdown-item"
+           href="{{ route('admin.products.delete', $product->id) }}"
+           onclick="return confirm('{{ localize('Are you sure you want to delete this product?') }}');">
+            <i data-feather="trash" class="me-2"></i>{{ localize('Delete') }}
+        </a>
+    @endcan
+</div>
+                </div>
                                         </td>
                                     </tr>
                                 @endforeach

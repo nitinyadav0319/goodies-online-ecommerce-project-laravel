@@ -10627,7 +10627,7 @@ progress {
     -webkit-box-flex: 0;
     -ms-flex: 0 0 auto;
     flex: 0 0 auto;
-    width: 25%;
+    width: 22%;
 }
 .col-4 {
     -webkit-box-flex: 0;
@@ -23823,10 +23823,10 @@ body {
 }
 .gshop-navmenu ul li a {
     display: inline-block;
-    padding: 15px 15px;
-    font-weight: 500;
-    color: #000;
-    font-size: 15px;
+    padding: 4px 6px;
+    font-weight: 400;
+    color: #333;
+    font-size: 13px;
 }
 .gshop-navmenu ul li a:hover {
     color: #6eb356;
@@ -28284,6 +28284,7 @@ section.ABHINANDAN p {
 section.position-relative.banner-section.z-1.overflow-hidden {
     display: none !important;
 }
+
 section.ptb-120.bg-shade.position-relative.overflow-hidden.z-1.feedback-section {
     display: none;
 }
@@ -28299,7 +28300,7 @@ ul.timing-countdown.countdown-timer.d-flex.align-items-center.gap-2 {
     box-shadow: rgba(149, 157, 165, 0.2) 0px 8px 24px;
 }
 footer.gshop-footer.position-relative.pt-8.bg-dark.z-1.overflow-hidden {
-    background: #dc747d !important;
+    background: #232f3e !important;
 }
 
 
@@ -28318,7 +28319,7 @@ footer.gshop-footer.position-relative.pt-8.bg-dark.z-1.overflow-hidden {
     right: 52px;
 }
 .gshop-navbar.position-relative {
-    background: #252235;
+    background: white;
 }
 p.text-white.fs-sm.fw-medium.mb-0.dfdfh {
     font-size: 11px !important;

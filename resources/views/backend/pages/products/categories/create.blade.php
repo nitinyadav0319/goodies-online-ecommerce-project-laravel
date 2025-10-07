@@ -37,9 +37,13 @@
                                     <input class="form-control" type="text" id="name"
                                         placeholder="{{ localize('Type your category name') }}" name="name" required>
                                 </div>
-
+                                    <div class="mb-4 form-check">
+    <input type="checkbox" class="form-check-input" id="is_special" name="is_special" value="1"
+        {{ isset($category) && $category->is_special ? 'checked' : '' }}>
+    <label class="form-check-label" for="is_special">{{ localize('Special Category') }}</label>
+</div>
                                 <div class="mb-4">
-                                    <label for="parent_id" class="form-label">{{ localize('Base Category') }}</label>
+                                     <label for="parent_id" class="form-label">{{ localize('Base Category') }}</label>
                                     <select class="form-control select2" name="parent_id" class="w-100"
                                         data-toggle="select2">
                                         <option value="0">᎗</option>
@@ -76,6 +80,13 @@
                             </div>
                         </div>
                         <!--basic information end-->
+                        <!-- Commission Percentage -->
+<div class="mb-4">
+    <label for="commission_percentage" class="form-label">{{ localize('Commission (%)') }}</label>
+    <input type="number" step="0.01" min="0" max="100" class="form-control" id="commission_percentage" name="commission_percentage" value="{{ old('commission_percentage', 0) }}">
+    <span class="fs-sm text-muted">{{ localize('Set the commission percentage for this category') }}</span>
+</div>
+
 
                         <!--product image and gallery start-->
                         <div class="card mb-4" id="section-2">

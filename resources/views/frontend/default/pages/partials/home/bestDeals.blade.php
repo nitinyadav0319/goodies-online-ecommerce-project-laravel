@@ -65,7 +65,7 @@
     </div>
 </section>
 
-<section class="Delivery">
+<!-- <section class="Delivery">
     <div class="container">
     <div class="row">
         <div class="col-md-2 fgg">
@@ -99,11 +99,11 @@
         </div>
     </div>
     </div>
-</section>
+</section> -->
 
 
 
-<section class="ABHINANDAN">
+<!-- <section class="ABHINANDAN">
     <div class="container ">
     <div class="row ">
          <div class="col-md-12">
@@ -141,4 +141,4 @@
 
 
 
-
+ -->

@@ -116,6 +116,326 @@
     left: 0;
     right: 0;
 }
+.navnew.header-sticky {
+    background-color: #055b5b;  /* apna color yaha dal do */
+    padding: 10px 0;  
+              /* thoda upar niche space */
+}
+
+.container {
+    max-width: 1200px;  /* ya apni requirement ke hisaab se */
+    margin: 0 auto;     /* center align */
+    padding-left: 5px;
+    padding-right: 5px;
+    
+}
+.custom-banner-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;   /* images same height banenge */
+    display: block;
+}
+
+
+.category-capsule {
+    width: 160px;
+    height: 210px;
+   border-radius: 120px / 60px;/* capsule shape */
+    background: #fff;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    padding: 15px 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: start;
+    transition: all 0.3s ease;
+}
+
+.category-img {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f9f9f9; /* halka bg (optional) */
+}
+
+.category-img img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;  /* image ko circle me full fit karega */
+    object-position: center; /* image center me rahegi */
+    border-radius: 90px / 45px; /* Same capsule shape */
+}
+
+
+.category-capsule:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+}
+
+.search-form input {
+     width: 400px !important;
+    height: 35px !important;     /* chhota width */
+    font-size: 14px;   /* chhota text */
+     /* agar bold border bhi chahiye */
+}
+
+
+
+.gshop-header-user svg path {
+    fill: #000 !important;   /* Pure black */
+    stroke: #000 !important; /* Border bhi black */
+    stroke-width: 1 !important; /* thoda mota kar do */
+}
+
+.gshop-header-cart svg path {
+    fill: #000 !important;
+    stroke: #000 !important;
+}
+
+.show-featured-products {
+    display: block !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+}
+
+section.position-relative.banner-section.z-1.overflow-hidden {
+    display: block !important;
+}
+/* All Categories menu */
+.category-item {
+    position: relative;
+}
+
+/* Category-specific details hidden initially */
+.category-item .cat-details {
+    display: none;
+    position: fixed;
+    top: 23%;
+    left: 35%; /* adjust width */
+    width: 100%;
+    max-width: 900px;
+    height: 100%;
+    background: #fff;
+    padding: 20px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    z-index: 999;
+    flex-direction: row;
+   
+}
+
+/* Show category-specific menu on hover */
+.category-item:hover .cat-details {
+    display: flex;
+}
+
+/* Default right column */
+.default-menu {
+    display: flex;
+    flex-direction: column;
+}
+
+/* Hide default right column on category hover */
+.category-item:hover ~ .default-menu {
+    display: none;
+}
+
+/* Mega columns styling */
+.mega-column {
+    flex: 1;
+    padding: 10px 20px;
+}
+
+.mega-column h6 {
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 10px;
+    color: #333;
+}
+
+.mega-column ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.mega-column ul li a {
+    display: block;
+    padding: 4px 0;
+    color: #555 !important;
+    font-size: 13px;
+    text-decoration: none;
+}
+
+.mega-column ul li a:hover {
+    color: #000 !important;
+}
+
+/* Brand list flex wrap */
+.brand-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px 15px;
+    flex-wrap: nowrap; 
+}
+
+/* Navbar main categories */
+.gshop-navmenu ul li {
+    position: relative;
+    margin-right: 0px;
+}
+.gshop-navmenu ul {
+    padding-left: 5px; 
+}
+
+
+
+/* Show subcategories on hover */
+ .gshop-navmenu ul li:hover > ul {
+    display: block;
+} 
+.gshop-navmenu ul li a {
+    white-space: nowrap;   /* ek line me rakhe */
+    display: inline-block; /* proper spacing ke liye */
+    color: #ffffff !important;
+}
+
+
+/* Subcategory links */
+.gshop-navmenu ul li ul li a {
+    display: block;
+    padding: 4px 15px;
+    color: #000 !important;  
+    white-space: nowrap;
+    font-size: 13px;
+}
+
+/* Subcategory link hover effect */
+.gshop-navmenu ul li ul li a:hover {
+    background-color: #f0f0f0;
+}
+
+/* Parent categories hover */
+ul li a:hover {
+    color:#f4f6f8 !important; /* Dark Black */
+}
+
+/* Subcategories hover */
+ul li ul li a:hover {
+    color: #000 !important; 
+}
+
+/* Mega menu by default center/left open */
+.categories-sidebar.mega-menu {
+  
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    width: 900px;
+    background: #fff;
+    border: 1px solid #ddd;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    z-index: 9999;
+    padding: 20px;
+    justify-content: space-between;
+}
+
+/* Show on hover */
+.gshop-navmenu ul li.mega-dropdown:hover .categories-sidebar.mega-menu {
+    display: flex !important;
+}
+
+/* 🟡 Last 2 menu items ke liye mega menu right se open hoga */
+.gshop-navmenu > ul > li.mega-dropdown:nth-last-child(-n+4) .categories-sidebar.mega-menu {
+    right: 0;
+    left: auto;
+}
+
+
+
+/* Each Column */
+.mega-column {
+    flex: 1;
+    padding: 10px 20px;
+}
+
+.mega-column h6 {
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 10px;
+    color: #333;
+}
+
+/* Links inside each column */
+.mega-column ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.mega-column ul li a {
+    display: block;
+    padding: 4px 0;
+    color: #555 !important;
+    font-size: 13px;
+    text-decoration: none;
+}
+
+.mega-column ul li a:hover {
+    color: #000 !important;
+}
+.category-item {
+    position: relative;
+}
+
+.subcategory-panel {
+    display: none;
+    position: absolute;
+    top: 0;
+    left: 100%;
+    background: #fff;
+    padding: 15px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    z-index: 10;
+}
+
+.category-item:hover .subcategory-panel {
+    display: block;
+}
+
+.mega-column {
+    margin-right: 20px; /* spacing between columns */
+}
+
+/* Optional: responsive & wrapping */
+.brand-list li {
+   display: block; /* ek brand per row */
+    /* margin-bottom: 5px; thoda gap */
+}
+
+/* existing hover rule stays */
+.gshop-navmenu ul li.mega-dropdown:hover .categories-sidebar.mega-menu {
+    display: flex !important;
+}
+
+/* show on click (when we add .active via JS) */
+.gshop-navmenu ul li.mega-dropdown.active .categories-sidebar.mega-menu {
+    display: flex !important;
+}
+
+@media (max-width: 768px) {
+    .categories-sidebar.mega-menu {
+        flex-direction: column;
+        width: 90vw;
+        left: 50%;
+        transform: translateX(-50%);
+    }
+}
+
 
 #toast-container > .toast {
     max-width: 100%;
@@ -175,7 +495,7 @@ html:not([dir="rtl"])
     -webkit-box-shadow: 0 0.125rem 0.3rem -0.0625rem rgba(0, 0, 0, 0.1),
         0 0.275rem 0.75rem -0.0625rem rgba(249, 250, 251, 0.06) !important;
     box-shadow: 0 0.125rem 0.3rem -0.0625rem rgba(0, 0, 0, 0.1),
-        0 0.275rem 0.75rem -0.0625rem rgba(249, 250, 251, 0.06) !important;
+        0 0.275rem 0.75rem -0.0625rem rgba(44, 54, 65, 0.06) !important;
 }
 
 #toast-container > .toast-success {

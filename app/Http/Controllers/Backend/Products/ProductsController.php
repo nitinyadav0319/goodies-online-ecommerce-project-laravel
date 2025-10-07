@@ -19,6 +19,7 @@ use App\Models\ProductVariationCombination;
 use App\Models\Tag;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
+use App\Models\Shop;
 
 class ProductsController extends Controller
 {
@@ -143,141 +144,171 @@ class ProductsController extends Controller
     }
 
     # add new data
-    public function store(Request $request)
-    {
-        if ($request->has('is_variant') && !$request->has('variations')) {
-            flash(localize('Invalid product variations, please check again'))->error();
-            return redirect()->back();
-        }
+  public function store(Request $request)
+{
+    $user = auth()->user();
 
-        $product                    = new Product;
-        $product->shop_id           = auth()->user()->shop_id;
-        $product->name              = $request->name;
-        $product->slug              = Str::slug($request->name, '-') . '-' . strtolower(Str::random(5));
-        $product->brand_id          = $request->brand_id;
-        $product->unit_id           = $request->unit_id;
-        $product->sell_target       = $request->sell_target;
-
-        $product->thumbnail_image   = $request->image;
-        $product->gallery_images    = $request->images;
-        $product->size_guide        = $request->size_guide;
-
-        $product->description       = $request->description;
-        $product->short_description = $request->short_description;
-
-        # min-max price
-        if ($request->has('is_variant') && $request->has('variations')) {
-            $product->min_price =  priceToUsd(min(array_column($request->variations, 'price')));
-            $product->max_price =  priceToUsd(max(array_column($request->variations, 'price')));
-        } else {
-            $product->min_price =  priceToUsd($request->price);
-            $product->max_price =  priceToUsd($request->price);
-        }
-
-        # discount
-        $product->discount_value    = $request->discount_value ?? 0;
-        $product->discount_type     = $request->discount_type;
-
-
-        if ($request->date_range != null) {
-            if (Str::contains($request->date_range, 'to')) {
-                $date_var = explode(" to ", $request->date_range);
-            } else {
-                $date_var = [date("d-m-Y"), date("d-m-Y")];
-            }
-            $product->discount_start_date = strtotime($date_var[0]);
-            $product->discount_end_date   = strtotime($date_var[1]);
-        }
-
-        # stock qty based on all variations / no variation 
-        $product->stock_qty   = ($request->has('is_variant') && $request->has('variations')) ? max(array_column($request->variations, 'stock')) : $request->stock;
-
-        $product->is_published         = $request->is_published;
-        $product->has_variation        = ($request->has('is_variant') && $request->has('variations')) ? 1 : 0;
-
-        # shipping info
-        $product->standard_delivery_hours    = $request->standard_delivery_hours;
-        $product->express_delivery_hours     = $request->express_delivery_hours;
-        $product->min_purchase_qty     = $request->min_purchase_qty;
-        $product->max_purchase_qty     = $request->max_purchase_qty;
-
-
-        $product->meta_title = $request->meta_title;
-        $product->meta_description = $request->meta_description;
-        $product->meta_img = $request->meta_image;
-
-        $product->save();
-        # Product Localization
-        $ProductLocalization = ProductLocalization::firstOrNew(['lang_key' => env('DEFAULT_LANGUAGE'), 'product_id' => $product->id]);
-        $ProductLocalization->name = $request->name;
-        $ProductLocalization->description = $request->description;
-        $ProductLocalization->save();
-
-        # tags
-        $product->tags()->sync($request->tag_ids);
-
-        # category
-        $product->categories()->sync($request->category_ids);
-
-        # taxes
-        $tax_data = array();
-        $tax_ids = array();
-        if ($request->has('taxes')) {
-            foreach ($request->taxes as $key => $tax) {
-                array_push($tax_data, [
-                    'tax_value' => $tax,
-                    'tax_type' => $request->tax_types[$key]
-                ]);
-            }
-            $tax_ids = $request->tax_ids;
-        }
-        $taxes = array_combine($tax_ids, $tax_data);
-        $product->product_taxes()->sync($taxes);
-
-        $location = Location::where('is_default', 1)->first();
-
-        if ($request->has('is_variant') && $request->has('variations')) {
-            foreach ($request->variations as $variation) {
-                $product_variation              = new ProductVariation;
-                $product_variation->product_id  = $product->id;
-                $product_variation->variation_key        = $variation['variation_key'];
-                $product_variation->price       = priceToUsd($variation['price']);
-                $product_variation->sku         = $variation['sku'];
-                $product_variation->code         = $variation['code'];
-                $product_variation->save();
-
-                $product_variation_stock                              = new ProductVariationStock;
-                $product_variation_stock->product_variation_id        = $product_variation->id;
-                $product_variation_stock->location_id                 = $location->id;
-                $product_variation_stock->stock_qty                   = $variation['stock'];
-                $product_variation_stock->save();
-
-                foreach (array_filter(explode("/", $variation['variation_key'])) as $combination) {
-                    $product_variation_combination                         = new ProductVariationCombination;
-                    $product_variation_combination->product_id             = $product->id;
-                    $product_variation_combination->product_variation_id   = $product_variation->id;
-                    $product_variation_combination->variation_id           = explode(":", $combination)[0];
-                    $product_variation_combination->variation_value_id     = explode(":", $combination)[1];
-                    $product_variation_combination->save();
-                }
-            }
-        } else {
-            $variation              = new ProductVariation;
-            $variation->product_id  = $product->id;
-            $variation->sku         = $request->sku;
-            $variation->code         = $request->code;
-            $variation->price       = priceToUsd($request->price);
-            $variation->save();
-            $product_variation_stock                          = new ProductVariationStock;
-            $product_variation_stock->product_variation_id    = $variation->id;
-            $product_variation_stock->location_id             = $location->id;
-            $product_variation_stock->stock_qty               = $request->stock;
-            $product_variation_stock->save();
-        }
-
-        flash(localize('Product has been inserted successfully'))->success();
-        return redirect()->route('admin.products.index');
+if ($user->user_type === 'vendor') {
+    $vendorProfile = \App\Models\VendorProfile::where('user_id', $user->id)->first();
+    if (!$vendorProfile) {
+        flash(localize('Vendor profile not found, please complete your profile'))->error();
+        return redirect()->back();
     }
+
+    $shop = \App\Models\Shop::firstOrCreate(
+        ['user_id' => $user->id],
+        [
+            'shop_name'       => $vendorProfile->business_name ?? $user->name,
+            'slug'            => \Illuminate\Support\Str::slug($vendorProfile->business_name ?? $user->name),
+            'is_approved'     => 1,
+            'is_published'    => 1,
+            'current_balance' => 0,
+        ]
+    );
+
+    $vendor_id = $vendorProfile->id;
+    $shop_id   = $shop->id;
+
+} else {
+     $vendor_id = null;
+    $shop_id   = 1; // Admin ki fixed shop id
+    $shop      = \App\Models\Shop::find($shop_id);  // Admin ki fixed shop id
+}
+
+
+    // 🔹 Product Create
+    $product                    = new Product;
+    $product->shop_id           = $shop->id;
+   $vendor_id = $vendorProfile->id ?? null;
+$product->vendor_id = $vendor_id;
+    // ✅ Vendor ID fix
+    $product->name              = $request->name;
+    $product->slug              = Str::slug($request->name, '-') . '-' . strtolower(Str::random(5));
+    $product->brand_id          = $request->brand_id;
+    $product->unit_id           = $request->unit_id;
+    $product->sell_target       = $request->sell_target;
+
+    $product->thumbnail_image   = $request->image;
+    $product->gallery_images    = $request->images;
+    $product->size_guide        = $request->size_guide;
+
+    $product->description       = $request->description;
+    $product->short_description = $request->short_description;
+
+    // 🔹 Price
+    if ($request->has('is_variant') && $request->has('variations')) {
+        $product->min_price = priceToUsd(min(array_column($request->variations, 'price')));
+        $product->max_price = priceToUsd(max(array_column($request->variations, 'price')));
+    } else {
+        $product->min_price = priceToUsd($request->price);
+        $product->max_price = priceToUsd($request->price);
+    }
+
+    // 🔹 Discount
+    $product->discount_value    = $request->discount_value ?? 0;
+    $product->discount_type     = $request->discount_type;
+
+    // 🔹 Stock Qty
+    $product->stock_qty = ($request->has('is_variant') && $request->has('variations'))
+        ? max(array_column($request->variations, 'stock'))
+        : $request->stock;
+
+    $product->is_published      = $request->is_published;
+    $product->has_variation     = ($request->has('is_variant') && $request->has('variations')) ? 1 : 0;
+
+    // 🔹 Shipping Info
+    $product->standard_delivery_hours = $request->standard_delivery_hours;
+    $product->express_delivery_hours  = $request->express_delivery_hours;
+    $product->min_purchase_qty        = $request->min_purchase_qty;
+    $product->max_purchase_qty        = $request->max_purchase_qty;
+
+    // 🔹 SEO
+    $product->meta_title       = $request->meta_title;
+    $product->meta_description = $request->meta_description;
+    $product->meta_img         = $request->meta_image;
+
+    $product->save();
+
+
+    // 🔹 Product Localization
+    $ProductLocalization = ProductLocalization::firstOrNew([
+        'lang_key'   => env('DEFAULT_LANGUAGE'),
+        'product_id' => $product->id
+    ]);
+    $ProductLocalization->name        = $request->name;
+    $ProductLocalization->description = $request->description;
+    $ProductLocalization->save();
+
+    // 🔹 Tags
+    $product->tags()->sync($request->tag_ids);
+
+    // 🔹 Categories
+    $product->categories()->sync($request->category_ids);
+
+    // 🔹 Taxes
+    $tax_data = [];
+    $tax_ids  = [];
+    if ($request->has('taxes')) {
+        foreach ($request->taxes as $key => $tax) {
+            array_push($tax_data, [
+                'tax_value' => $tax,
+                'tax_type'  => $request->tax_types[$key]
+            ]);
+        }
+        $tax_ids = $request->tax_ids;
+    }
+    $taxes = array_combine($tax_ids, $tax_data);
+    $product->product_taxes()->sync($taxes);
+
+    // 🔹 Default Location
+    $location = Location::where('is_default', 1)->first();
+
+    // 🔹 Variations + Stock
+    if ($request->has('is_variant') && $request->has('variations')) {
+        foreach ($request->variations as $variation) {
+            $product_variation                     = new ProductVariation;
+            $product_variation->product_id         = $product->id;
+            $product_variation->variation_key      = $variation['variation_key'];
+            $product_variation->price              = priceToUsd($variation['price']);
+            $product_variation->sku                = $variation['sku'];
+            $product_variation->code               = $variation['code'];
+            $product_variation->save();
+
+            $product_variation_stock                       = new ProductVariationStock;
+            $product_variation_stock->product_variation_id = $product_variation->id;
+            $product_variation_stock->location_id          = $location->id;
+            $product_variation_stock->stock_qty            = $variation['stock'];
+            $product_variation_stock->save();
+
+            foreach (array_filter(explode("/", $variation['variation_key'])) as $combination) {
+                $product_variation_combination                       = new ProductVariationCombination;
+                $product_variation_combination->product_id           = $product->id;
+                $product_variation_combination->product_variation_id = $product_variation->id;
+                $product_variation_combination->variation_id         = explode(":", $combination)[0];
+                $product_variation_combination->variation_value_id   = explode(":", $combination)[1];
+                $product_variation_combination->save();
+            }
+        }
+    } else {
+        $variation              = new ProductVariation;
+        $variation->product_id  = $product->id;
+        $variation->sku         = $request->sku;
+        $variation->code        = $request->code;
+        $variation->price       = priceToUsd($request->price);
+        $variation->save();
+
+        $product_variation_stock                       = new ProductVariationStock;
+        $product_variation_stock->product_variation_id = $variation->id;
+        $product_variation_stock->location_id          = $location->id;
+        $product_variation_stock->stock_qty            = $request->stock;
+        $product_variation_stock->save();
+    }
+
+    flash(localize('Product has been inserted successfully'))->success();
+
+    return redirect()->route('admin.products.index');
+}
+
 
     # return view of edit form
     public function edit(Request $request, $id)
@@ -306,7 +337,23 @@ class ProductsController extends Controller
 
     # update product
     public function update(Request $request)
-    {
+    {   
+            // 🔹 Vendor के लिए shop निकालो या बना दो
+$shop = \App\Models\Shop::firstOrCreate(
+    ['user_id' => auth()->id()],
+    [
+        'shop_name'       => auth()->user()->business_name ?? auth()->user()->name,
+        'slug'            => \Illuminate\Support\Str::slug(auth()->user()->business_name ?? auth()->user()->name),
+        'is_approved'     => 1,
+        'is_published'    => 1,
+        'current_balance' => 0,
+    ]
+);
+
+if (!$shop || !$shop->id) {
+    throw new \Exception('Shop could not be created for this vendor');
+}
+
         if ($request->has('is_variant') && !$request->has('variations')) {
             flash(localize('Invalid product variations, please check again'))->error();
             return redirect()->back();
@@ -315,9 +362,9 @@ class ProductsController extends Controller
         $product                    = Product::where('id', $request->id)->first();
         $oldProduct                 = clone $product;
 
-        if ($product->shop_id != auth()->user()->shop_id) {
-            abort(403);
-        }
+    if (auth()->user()->user_type === 'vendor' && $product->shop_id != $shop->id) {
+    abort(403, 'You cannot edit this product');
+}
 
         if ($request->lang_key == env("DEFAULT_LANGUAGE")) {
             $product->name              = $request->name;
@@ -354,7 +401,15 @@ class ProductsController extends Controller
 
                 $product->discount_start_date = strtotime($date_var[0]);
                 $product->discount_end_date   = strtotime($date_var[1]);
-            }
+            }// approval system logic yaha add karein
+if (auth()->user()->role === 'vendor') {
+    $product->status = 'pending';     // vendor ka product hamesha pending
+    $product->is_published = 0;       // frontend pe na dikhaye
+} else {
+    $product->status = 'approved';    // admin add kare to direct approved
+    $product->is_published = $request->is_published ?? 0;
+}
+
 
             # stock qty based on all variations / no variation 
             $product->stock_qty   = ($request->has('is_variant') && $request->has('variations')) ? max(array_column($request->variations, 'stock')) : $request->stock;
@@ -373,6 +428,7 @@ class ProductsController extends Controller
             $product->meta_description = $request->meta_description;
             $product->meta_img = $request->meta_image;
 
+            
 
             $product->save();
 
@@ -534,7 +590,15 @@ class ProductsController extends Controller
 
     # delete product
     public function delete($id)
-    {
-        #
-    }
+{
+    // product find karo
+    $product = Product::findOrFail($id);
+
+    // product ko delete karo
+    $product->delete();
+
+    // redirect back with success message
+    return redirect()->route('admin.products.index')
+                     ->with('success', 'Product deleted successfully.');
+}
 }

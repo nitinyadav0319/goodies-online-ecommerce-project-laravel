@@ -24,6 +24,7 @@ class StockLocation
                 // do nothing
             } else {
                 $location = Location::where('is_default', 1)->first();
+                $locationId = $location ? $location->id : 1;
                 $request->session()->put('stock_location_id',  $location->id);
             }
         } else {

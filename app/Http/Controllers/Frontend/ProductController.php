@@ -10,11 +10,13 @@ use App\Models\ProductTag;
 use App\Models\ProductVariation;
 use App\Models\Tag;
 use Illuminate\Http\Request;
+use App\Models\Variation;
+use App\Models\VariationValue;
 
 class ProductController extends Controller
 {
     # product listing
-    public function index(Request $request)
+      function index(Request $request)
     {
         $searchKey = null;
         $per_page = 9;
@@ -24,7 +26,18 @@ class ProductController extends Controller
         $max_value = formatPrice($maxRange, false, false, false, false);
 
         $products = Product::isPublished();
+             $ageVariation = Variation::where('name', 'Age')->first();
+    $ageValues = collect();
 
+    if ($ageVariation) {
+        $ageValues = VariationValue::where('variation_id', $ageVariation->id)->pluck('name');
+    }
+         $sizeVariation = Variation::where('name', 'Size')->first();
+    $sizeValues = collect();
+    if ($sizeVariation) {
+        $sizeValues = VariationValue::where('variation_id', $sizeVariation->id)->pluck('name');
+    }
+    
         # conditional - search by
         if ($request->search != null) {
             $products = $products->where('name', 'like', '%' . $request->search . '%');
@@ -54,6 +67,36 @@ class ProductController extends Controller
         if ($request->min_price || $request->max_price) {
             $products = $products->where('min_price', '>=', priceToUsd($min_value))->where('min_price', '<=', priceToUsd($max_value));
         }
+       // Filter by Age
+if ($request->age && $request->age != null) {
+    $ages = is_array($request->age) ? $request->age : [$request->age];
+
+    $products = $products->whereHas('variations', function ($q) use ($ages) {
+        $q->where(function ($query) use ($ages) {
+            foreach ($ages as $age) {
+                $query->orWhere('code', 'LIKE', '%' . $age . '%');
+            }
+        });
+    });
+}
+
+
+
+// ✅ Filter by Size
+if ($request->size && $request->size != null) {
+    $sizes = is_array($request->size) ? $request->size : [$request->size];
+
+    $products = $products->whereHas('variations', function ($q) use ($sizes) {
+        foreach ($sizes as $size) {
+            $q->where('code', 'LIKE', '%' . $size . '%');
+        }
+    });
+}
+
+
+
+
+
 
         # by category
         if ($request->category_id && $request->category_id != null) {
@@ -80,6 +123,8 @@ class ProductController extends Controller
             'min_value'     => $min_value,
             'max_value'     => $max_value,
             'tags'          => $tags,
+            'ageValues' => $ageValues,
+              'sizeValues' => $sizeValues,
         ]);
     }
 

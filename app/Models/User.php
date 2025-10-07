@@ -11,7 +11,8 @@ use App\Notifications\EmailVerificationNotification;
 use Spatie\Permission\Traits\HasRoles;
 use Spatie\Permission\Models\Role;
 
-class User extends Authenticatable implements MustVerifyEmail
+class User extends Authenticatable
+//  implements MustVerifyEmail
 {
     use HasApiTokens, HasFactory, Notifiable, HasRoles;
 
@@ -48,6 +49,13 @@ class User extends Authenticatable implements MustVerifyEmail
     {
         return $this->belongsTo(Role::class);
     }
+
+    // app/Models/User.php
+
+public function vendorProfile()
+{
+    return $this->hasOne(\App\Models\VendorProfile::class, 'user_id');
+}
 
     # address
     public function addresses()

@@ -8,7 +8,7 @@
     <section class="tt-section pt-4">
         <div class="container">
             <div class="row mb-3">
-                <div class="col-12">
+                <div class="col-12"> 
                     <div class="card tt-page-header">
                         <div class="card-body d-lg-flex align-items-center justify-content-lg-between">
                             <div class="tt-page-title">
@@ -16,7 +16,7 @@
                             </div>
 
                         </div>
-                    </div>
+                     </div>
                 </div>
             </div>
 
@@ -121,7 +121,7 @@
                             </div>
                         </div>
                         <!--product category end-->
-
+                    
                         <!--product tags start-->
                         {{-- <div class="card mb-4" id="section-tags">
                             <div class="card-body">

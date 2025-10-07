@@ -48,7 +48,7 @@
                         </li>
                     @endcan
 
-                    {{-- @can('variations')
+                     @can('variations')
                         <li
                             class="{{ areActiveRoutes(
                                 ['admin.variations.index', 'admin.variations.edit', 'admin.variationValues.index', 'admin.variationValues.edit'],
@@ -62,7 +62,7 @@
                                     'admin.variationValues.edit',
                                 ]) }}">{{ localize('All Variations') }}</a>
                         </li>
-                    @endcan --}}
+                    @endcan 
 
                     @can('brands')
                         <li class="{{ areActiveRoutes(['admin.brands.index', 'admin.brands.edit'], 'tt-menu-item-active') }}">
@@ -262,6 +262,34 @@
             </a>
         </li>
     @endcan
+@can('vendor_approval')
+    <li class="side-nav-item nav-item">
+    <a href="{{ route('admin.vendors.index') }}" class="side-nav-link">
+        <i class="fa fa-store"></i>
+        <span class="tt-nav-link-text">Vendors Approuval</span>
+    </a>
+</li>
+@endcan
+@if(auth()->user()->user_type == 'admin')
+<li class="side-nav-item nav-item">
+    <a href="{{ route('admin.vendors.list') }}" class="side-nav-link">
+        <i class="fa fa-users"></i>
+        <span class="tt-nav-link-text">Vendors List</span>
+    </a>
+</li>
+@endif
+
+
+@if(auth()->user()->user_type == 'vendor')
+    <li class="{{ areActiveRoutes(['vendor.settlements.index']) }}" class="side-nav-item nav-item">
+        <a href="{{ route('vendor.settlements.index') }}" class="side-nav-link">
+            <i class="las la-wallet"></i>
+            <span class="tt-nav-link-text">Settlement page</span>
+        </a>
+    </li>
+@endif
+
+
 
     <!-- staffs -->
     @can('staffs')

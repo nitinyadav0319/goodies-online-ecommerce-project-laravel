@@ -7,7 +7,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
     <!--favicon icon-->
-    <link rel="shortcut icon" href="{{ staticAsset('backend/assets/img/favicon.png') }}">
+    <link rel="shortcut icon" href="{{ uploadedAsset(getSetting('favicon')) }}">
+
 
     <!--title-->
     <title>
@@ -140,7 +141,7 @@
                 hideMethod: "fadeOut",
             };
             toastr[level](message);
-        }
+        }  
 
         //laravel flash toast messages 
         @foreach (session('flash_notification', collect())->toArray() as $message)

@@ -23,18 +23,42 @@ use App\Http\Controllers\Frontend\RefundsController;
 use App\Http\Controllers\Frontend\RewardPointsController;
 use App\Http\Controllers\Frontend\ReviewController;
 use App\Http\Controllers\Frontend\WalletController;
-use Illuminate\Support\Facades\Route;
 
-/*
-|--------------------------------------------------------------------------
-| Web Routes
-|--------------------------------------------------------------------------
-|
-| Here is where you can register web routes for your application. These
-| routes are loaded by the RouteServiceProvider within a group which
-| contains the "web" middleware group. Now create something great!
-|
-*/
+use App\Http\Controllers\Auth\VendorRegisterController;
+use App\Http\Controllers\Auth\VendorOnboardingController;
+use App\Http\Controllers\Backend\vendor\AdminVendorController;
+use App\Http\Controllers\Vendor\VendorDashboardController;
+use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Auth;
+use App\Http\Controllers\Backend\Vendor\SettlementController;
+
+Route::prefix('vendor')
+    ->middleware(['auth', 'checkVendor'])   
+    ->name('vendor.')
+    ->group(function () {
+        Route::get('/settlements', [SettlementController::class, 'index'])
+            ->name('settlements.index');
+    });
+
+// Vendor-only routes
+// Route::middleware(['auth'])->group(function () {
+//     Route::get('/vendor/onboarding/step1', [VendorOnboardingController::class, 'step1'])
+//         ->name('vendor.onboarding.step1');
+
+//     Route::get('/vendor/pending', function () {
+//         return view('vendor.pending');
+//     })->name('vendor.pending');
+
+//     Route::get('/vendor/dashboard', function () {
+//         return view('vendor.dashboard');
+//     })->name('vendor.dashboard');
+// });
+// routes/web.php
+
+// Route::middleware(['role:vendor'])->prefix('vendor')->name('vendor.')->group(function () {
+//     Route::get('/dashboard', [VendorDashboardController::class, 'index'])->name('dashboard');
+//     Route::get('/products', [VendorProductController::class, 'index'])->name('products.index');
+// });
 
 Auth::routes(['verify' => true]);
 
@@ -52,11 +76,57 @@ Route::controller(VerificationController::class)->group(function () {
 });
 
 
+
+Route::get('vendor/register', [VendorRegisterController::class, 'showRegistrationForm'])->name('vendor.register');
+Route::post('vendor/register', [VendorRegisterController::class, 'register'])->name('vendor.register.submit');
+
 Route::controller(ForgotPasswordController::class)->group(function () {
     # forgot password
     Route::get('/reset-password-by-phone', 'resetByPhone')->name('forgotPw.resetByPhone');
     Route::post('/reset-password-by-phone', 'updatePw')->name('forgotPw.update');
 });
+
+Route::prefix('vendor/onboarding')->middleware('auth')->group(function () {
+
+    Route::get('step1', [VendorOnboardingController::class, 'step1'])->name('vendor.onboarding.step1');
+    Route::post('step1', [VendorOnboardingController::class, 'storeStep1'])->name('vendor.onboarding.step1.store');
+
+    Route::get('step2', [VendorOnboardingController::class, 'step2'])->name('vendor.onboarding.step2');
+    Route::post('step2', [VendorOnboardingController::class, 'storeStep2'])->name('vendor.onboarding.step2.store');
+
+    Route::get('step3', [VendorOnboardingController::class, 'step3'])->name('vendor.onboarding.step3');
+    Route::post('step3', [VendorOnboardingController::class, 'storeStep3'])->name('vendor.onboarding.step3.store');
+
+    Route::get('step4', [VendorOnboardingController::class, 'step4'])->name('vendor.onboarding.step4');
+    Route::post('step4', [VendorOnboardingController::class, 'storeStep4'])->name('vendor.onboarding.step4.store');
+
+    Route::get('step5', [VendorOnboardingController::class, 'step5'])->name('vendor.onboarding.step5');
+    Route::post('step5', [VendorOnboardingController::class, 'storeStep5'])->name('vendor.onboarding.step5.store');
+
+    Route::get('step6', [VendorOnboardingController::class, 'step6'])->name('vendor.onboarding.step6');
+    Route::post('step6', [VendorOnboardingController::class, 'storeStep6'])->name('vendor.onboarding.step6.store');
+
+    Route::get('step7', [VendorOnboardingController::class, 'step7'])->name('vendor.onboarding.step7');
+    Route::post('step7', [VendorOnboardingController::class, 'storeStep7'])->name('vendor.onboarding.step7.store');
+});
+
+
+Route::get('/vendor/pending', function () {
+    return view('vendor.pending');
+})->name('vendor.pending');
+
+
+
+
+// admin pannel for vendor approval 
+// Route::prefix('admin')->middleware(['auth', 'admin'])->group(function () {
+//    Route::get('vendors', [AdminVendorController::class, 'index'])->name('admin.vendors.index');
+//     Route::post('vendors/{id}/approve', [AdminVendorController::class, 'approve'])->name('admin.vendors.approve');
+//     Route::post('vendors/{id}/reject', [AdminVendorController::class, 'reject'])->name('admin.vendors.reject');
+// });
+
+
+   
 
 Route::get('/theme/{name?}', [HomeController::class, 'theme'])->name('theme.change');
 

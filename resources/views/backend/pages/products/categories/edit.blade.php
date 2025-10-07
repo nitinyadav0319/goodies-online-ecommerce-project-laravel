@@ -56,7 +56,11 @@
                                         placeholder="{{ localize('Type your category name') }}" name="name" required
                                         value="{{ $category->collectLocalization('name') }}">
                                 </div>
-
+                                    <div class="mb-4 form-check">
+    <input type="checkbox" class="form-check-input" id="is_special" name="is_special" value="1"
+        {{ isset($category) && $category->is_special ? 'checked' : '' }}>
+    <label class="form-check-label" for="is_special">{{ localize('Special Category') }}</label>
+</div>  
 
                                 @if (env('DEFAULT_LANGUAGE') == $lang_key)
                                     <div class="mb-4">
@@ -109,6 +113,11 @@
                             </div>
                         </div>
                         <!--basic information end-->
+                        <div class="mb-4">
+    <label for="commission_percentage" class="form-label">{{ localize('Commission (%)') }}</label>
+    <input type="number" step="0.01" min="0" max="100" class="form-control" id="commission_percentage" name="commission_percentage" value="{{ old('commission_percentage', $category->commission_percentage) }}">
+</div>
+
 
                         <!--product image and gallery start-->
                         <div class="card mb-4" id="section-2">

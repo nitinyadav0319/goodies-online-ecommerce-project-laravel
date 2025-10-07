@@ -350,32 +350,264 @@
         </div>
    
    
-     <div class="navnew  header-sticky">
-        <div class="container"> 
-              @if (getSetting('show_navbar_categories') != 0 || getSetting('show_navbar_categories') == null)
-              <nav class="gshop-navmenu ms-3 d-none d-xl-block">
-                            <ul class="d-flex align-itmes-center justify-content-center">
+    <div class="navnew header-sticky">
+    <div class="container">
+        @if (getSetting('show_navbar_categories') != 0 || getSetting('show_navbar_categories') == null)
+            <nav class="gshop-navmenu ms-3 d-none d-xl-block">
+                <ul class="d-flex align-items-center justify-content-center">
 
-                               @php
-                                            $categories = [];
-                                            if (getSetting('navbar_categories') != null) {
-                                                $categories = \App\Models\Category::whereIn('id', json_decode(getSetting('navbar_categories')))->get();
-                                            }
-                                        @endphp
-                                        @foreach ($categories as $navbarCat)
-                                        <li>
-                                            <a href="{{ route('products.index') }}?&category_id={{ $navbarCat->id }}">{{ $navbarCat->collectLocalization('name') }}</a>
-                                        </li>
-                                    @endforeach
-                                   
-                              
-                            </ul>
-                        </nav>
-                          @endif
-         
-     </div>
-      </div>
-     
-    
-   
+                    @php
+                        // 🔹 All categories (sabhi 50+)
+                        $allCategories = \App\Models\Category::where('parent_id', 0)
+                            ->with('childrenCategories')
+                            ->get();
+
+                        // 🔹 Navbar categories (5–6)
+                        $categories = [];
+                        if (getSetting('navbar_categories') != null) {
+                            $categories = \App\Models\Category::whereIn('id', json_decode(getSetting('navbar_categories')))
+                                ->where('parent_id', 0)
+                                ->with('childrenCategories')
+                                ->get();
+                        }
+                    @endphp
+
+                   
+<li class="mega-dropdown">
+    <a href="javascript:void(0)">
+   <!--     {{ localize('All Categories') }} -->
+    </a>
+
+   @php
+    // Categories
+    $allCategories = \App\Models\Category::where('parent_id', 0)
+        ->with('childrenCategories')
+        ->get();
+
+    // Brands
+    $brands = \App\Models\Brand::all();
+
+    // Age variation
+    $ageVariation = \App\Models\Variation::where('name', 'Age')->where('is_active', 1)->first();
+
+    $ages = [];
+    if ($ageVariation) {
+        $ages = \App\Models\VariationValue::where('variation_id', $ageVariation->id)
+                    ->where('is_active', 1)
+                    ->pluck('name');
+    }
+    $packsVariation = \App\Models\Variation::where('name', 'Packs')->where('is_active', 1)->first();
+
+    $packs = [];
+    if ($packsVariation) {
+        $packs = \App\Models\VariationValue::where('variation_id', $packsVariation->id)
+                    ->where('is_active', 1)
+                    ->pluck('name');
+    }
+@endphp
+
+
+   <li class="mega-dropdown">
+    <a href="javascript:void(0)">
+        {{ localize('All Categories') }}
+    </a>
+
+    <div class="categories-sidebar mega-menu">
+
+        {{-- Left Column: All Categories --}}
+        <div class="mega-column">
+            <h6>Shop by Categories</h6>
+            <ul class="category-list">
+                @foreach ($allCategories as $cat)
+    @php
+        // Category ke brands fetch karna using category_brands pivot table
+        $categoryBrands = \App\Models\Brand::whereIn('id', function($q) use ($cat) {
+            $q->select('brand_id')
+              ->from('category_brands')
+              ->where('category_id', $cat->id)
+              ->whereNull('deleted_at') // agar soft delete ho
+              ->distinct();
+        })->get();
+    @endphp
+
+    <li class="category-item">
+        <a href="{{ route('products.index', ['category_id' => $cat->id]) }}">
+            {{ $cat->collectLocalization('name') }}
+        </a>
+
+        {{-- Category-specific mega menu on hover --}}
+        <div class="cat-details">
+            {{-- Left Column: Subcategories --}}
+            <div class="mega-column">
+                <h6>{{ $cat->collectLocalization('name') }}</h6>
+                <ul class="subcategory-list">
+                    @foreach($cat->childrenCategories as $subCat)
+                        <li>
+                            <a href="{{ route('products.index', ['category_id' => $subCat->id]) }}">
+                                {{ $subCat->collectLocalization('name') }}
+                            </a>
+                        </li>
+                    @endforeach
+                </ul>
+            </div>
+
+            {{-- Middle Column: Shop by Age & Packs --}}
+            <div class="mega-column">
+                <h6>Shop by Age</h6>
+                <ul class="age-list">
+                    @foreach ($ages as $age)
+                        <li>
+                            <a href="{{ route('products.index', ['category_id' => $cat->id, 'age' => $age]) }}">{{ $age }}</a>
+                        </li>
+                    @endforeach
+                </ul>
+
+                <h6 class="mt-3">Shop by Packs</h6>
+                <ul class="packs-list">
+                    @foreach ($packs as $pack)
+                        <li>
+                            <a href="{{ route('products.index', ['category_id' => $cat->id, 'pack' => $pack]) }}">{{ $pack }}</a>
+                        </li>
+                    @endforeach
+                </ul>
+            </div>
+
+            {{-- Right Column: Brands --}}
+            <div class="mega-column">
+                <h6>Shop by Brand</h6>
+                <ul class="brand-list">
+                    @forelse ($categoryBrands as $brand)
+                        <li>
+                            <a href="{{ route('products.index', ['category_id' => $cat->id, 'brand_id' => $brand->id]) }}">
+                                {{ $brand->collectLocalization('name') ?? $brand->name }}
+                            </a>
+                        </li>
+                    @empty
+                        <li><small>No brands available</small></li>
+                    @endforelse
+                </ul>
+            </div>
+        </div>
+    </li>
+@endforeach
+
+        </div>
+
+        <!-- Right Columns for default (All Categories) -->
+        <div class="mega-column">
+            <h6>Shop by Age</h6>
+            <ul class="age-list">
+                @foreach ($ages as $age)
+                    <li><a href="{{ route('products.index', ['age' => $age]) }}">{{ $age }}</a></li>
+                @endforeach
+            </ul>
+        </div>
+
+        <div class="mega-column">
+            <h6>Shop by Packs</h6>
+            <ul class="packs-list">
+                @foreach ($packs as $pack)
+                    <li><a href="{{ route('products.index', ['pack' => $pack]) }}">{{ $pack }}</a></li>
+                @endforeach
+            </ul>
+        </div>
+
+        <div class="mega-column">
+            <h6>Shop by Brand</h6>
+            <ul class="brand-list">
+                @foreach ($brands as $brand)
+                    <li><a href="{{ route('products.index', ['brand_id' => $brand->id]) }}">{{ $brand->collectLocalization('name') ?? $brand->name }}</a></li>
+                @endforeach
+            </ul>
+        </div>
+    </div>
+</li>
+
+                    {{-- 🔹 Navbar categories (5–6) --}}
+                    {{-- 🔹 Navbar categories (5–6) --}}
+@foreach ($categories as $navbarCat)
+    <li class="dropdown mega-dropdown">
+        <a href="javascript:void(0)" class="toggle-mega">
+            {{ $navbarCat->collectLocalization('name') }}
+        </a>
+
+        {{-- Mega menu for this category --}}
+        <div class="categories-sidebar mega-menu">
+            {{-- Left Column: Subcategories --}}
+            <div class="mega-column">
+                <h6>{{ $navbarCat->collectLocalization('name') }}</h6>
+                <ul class="subcategory-list">
+                    @foreach($navbarCat->childrenCategories as $subCat)
+                        <li>
+                            <a href="{{ route('products.index', ['category_id' => $subCat->id]) }}">
+                                {{ $subCat->collectLocalization('name') }}
+                            </a>
+                        </li>
+                    @endforeach
+                </ul>
+            </div>
+
+            {{-- Middle Column: Shop by Age & Packs --}}
+            <div class="mega-column">
+                <h6>Shop by Age</h6>
+                <ul class="age-list">
+                    @foreach ($ages as $age)
+                        <li>
+                            <a href="{{ route('products.index', ['category_id' => $navbarCat->id, 'age' => $age]) }}">
+                                {{ $age }}
+                            </a>
+                        </li>
+                    @endforeach
+                </ul>
+
+                <h6 class="mt-3">Shop by Packs</h6>
+                <ul class="packs-list">
+                    @foreach ($packs as $pack)
+                        <li>
+                            <a href="{{ route('products.index', ['category_id' => $navbarCat->id, 'pack' => $pack]) }}">
+                                {{ $pack }}
+                            </a>
+                        </li>
+                    @endforeach
+                </ul>
+            </div>
+
+            {{-- Right Column: Brands filtered for this category --}}
+            <div class="mega-column">
+                <h6>Shop by Brand</h6>
+                <ul class="brand-list">
+                    @php
+$categoryBrands = \App\Models\Brand::whereIn('id', function($q) use ($navbarCat) {
+    $q->select('brand_id')
+      ->from('category_brands')
+      ->where('category_id', $navbarCat->id)
+      ->whereNull('deleted_at')
+      ->distinct();
+})->get();
+@endphp
+
+<ul class="brand-list">
+    @forelse ($categoryBrands as $brand)
+        <li>
+            <a href="{{ route('products.index', ['category_id' => $navbarCat->id, 'brand_id' => $brand->id]) }}">
+                {{ $brand->collectLocalization('name') ?? $brand->name }}
+            </a>
+        </li>
+    @empty
+        <li><small>No brands available</small></li>
+    @endforelse
+</ul>
+
+            </div>
+        </div>
+    </li>
+@endforeach
+
+
+                </ul>
+            </nav>
+        @endif
+    </div>
+</div>
+
 </header>

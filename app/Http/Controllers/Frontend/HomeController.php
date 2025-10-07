@@ -19,27 +19,40 @@ class HomeController extends Controller
 
     # homepage
     public function index()
-    {
-        $blogs = Blog::isActive()->latest()->take(3)->get();
+{
+    $blogs = Blog::isActive()->latest()->take(3)->get();
 
-        $sliders = [];
-        if (getSetting('hero_sliders') != null) {
-            $sliders = json_decode(getSetting('hero_sliders'));
-        }
-
-        $banner_section_one_banners = [];
-        if (getSetting('banner_section_one_banners') != null) {
-            $banner_section_one_banners = json_decode(getSetting('banner_section_one_banners'));
-        }
-
-        $client_feedback = [];
-        if (getSetting('client_feedback') != null) {
-            $client_feedback = json_decode(getSetting('client_feedback'));
-        }
-
-
-        return getView('pages.home', ['blogs' => $blogs, 'sliders' => $sliders, 'banner_section_one_banners' => $banner_section_one_banners, 'client_feedback' => $client_feedback]);
+    $sliders = [];
+    if (getSetting('hero_sliders') != null) {
+        $sliders = json_decode(getSetting('hero_sliders'));
     }
+
+    $banner_section_one_banners = [];
+    if (getSetting('banner_section_one_banners') != null) {
+        $banner_section_one_banners = json_decode(getSetting('banner_section_one_banners'));
+    }
+
+    $client_feedback = [];
+    if (getSetting('client_feedback') != null) {
+        $client_feedback = json_decode(getSetting('client_feedback'));
+    }
+
+     // ✅ Special Categories (Left + Right)
+    $specialLeftIds = getSetting('special_categories_left') ? json_decode(getSetting('special_categories_left')) : [];
+    $specialCategoriesLeft = \App\Models\Category::whereIn('id', $specialLeftIds)->get();
+
+    $specialRightIds = getSetting('special_categories_right') ? json_decode(getSetting('special_categories_right')) : [];
+    $specialCategoriesRight = \App\Models\Category::whereIn('id', $specialRightIds)->get();
+
+    return getView('pages.home', [
+        'blogs' => $blogs,
+        'sliders' => $sliders,
+        'banner_section_one_banners' => $banner_section_one_banners,
+        'client_feedback' => $client_feedback,
+        'specialCategoriesLeft' => $specialCategoriesLeft,
+        'specialCategoriesRight' => $specialCategoriesRight,
+    ]);
+}
 
     # all brands
     public function allBrands()

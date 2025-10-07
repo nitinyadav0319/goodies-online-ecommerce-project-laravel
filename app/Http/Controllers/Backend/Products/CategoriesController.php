@@ -53,6 +53,7 @@ class CategoriesController extends Controller
     {
         $category = new Category;
         $category->name = $request->name;
+         $category->is_special = $request->has('is_special') ? 1 : 0;
         $category->sorting_order_level = 0;
         $category->thumbnail_image = $request->image;
         $category->meta_image = $request->meta_image;
@@ -78,6 +79,7 @@ class CategoriesController extends Controller
 
         $category->meta_title = $request->meta_title;
         $category->meta_description = $request->meta_description;
+        $category->commission_percentage = $request->commission_percentage ?? 0;
 
         $category->save();
         $category->brands()->sync($request->brand_ids);
@@ -127,6 +129,7 @@ class CategoriesController extends Controller
 
         if ($request->lang_key == env("DEFAULT_LANGUAGE")) {
             $category->name = $request->name;
+             $category->is_special = $request->has('is_special') ? 1 : 0;
             $category->thumbnail_image = $request->image;
             $category->meta_image = $request->meta_image;
 
@@ -151,6 +154,10 @@ class CategoriesController extends Controller
             } elseif ($category->level < $oldLevel) {
                 $this->upLevelOneStep($category->id);
             }
+            if ($request->lang_key == env("DEFAULT_LANGUAGE")) {
+    $category->commission_percentage = $request->commission_percentage ?? 0;
+   
+}
 
             $category->meta_title = $request->meta_title;
             $category->meta_description = $request->meta_description;

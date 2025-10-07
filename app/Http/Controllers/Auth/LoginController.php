@@ -148,22 +148,68 @@ class LoginController extends Controller
     }
 
     # Where to redirect users after login.
-    public function authenticated()
-    {
-        if (auth()->user()->user_type == 'admin' || auth()->user()->user_type == 'staff') {
-            try {
-                return redirect()->route('admin.dashboard');
-            } catch (\Throwable $th) {
-                return redirect()->route('logout');
-            }
-        } elseif (auth()->user()->user_type == 'vendor' || auth()->user()->user_type == 'vendor_staff') {
+    // public function authenticated()
+    // {
+    //     if (auth()->user()->user_type == 'admin' || auth()->user()->user_type == 'staff') {
+    //         try {
+    //             return redirect()->route('admin.dashboard');
+    //         } catch (\Throwable $th) {
+    //             return redirect()->route('logout');
+    //         }
+    //     } elseif (auth()->user()->user_type == 'vendor' || auth()->user()->user_type == 'vendor_staff') {
 
-            flash(localize('Vendor panel is unavailable'))->error();
+    //         flash(localize('Vendor panel is unavailable'))->error();
+    //         return redirect()->route('logout');
+    //     }
+
+    //     return $this->redirectCustomer();
+    // }
+
+
+
+    protected function authenticated(Request $request, $user)
+{
+    // Admin or staff
+    if ($user->user_type == 'admin' || $user->user_type == 'staff') {
+        try {
+            return redirect()->route('admin.dashboard');
+        } catch (\Throwable $th) {
             return redirect()->route('logout');
         }
-
-        return $this->redirectCustomer();
     }
+
+    // Vendor or vendor staff
+    elseif ($user->user_type == 'vendor' || $user->user_type == 'vendor_staff') {
+        $vendorProfile = $user->vendorProfile;
+
+        // Step 1: No profile or not agreed to terms → onboarding start
+        if (!$vendorProfile || !$vendorProfile->agreed_terms) {
+            return redirect()->route('vendor.onboarding.step1');
+        }
+
+        // Step 2: Wizard incomplete (assuming you track steps)
+        if ($vendorProfile->step_completed < 7) {
+            return redirect()->route('vendor.onboarding.step' . ($vendorProfile->step_completed + 1));
+        }
+
+        // Step 3: Profile complete but pending approval
+        if ($user->status === 'pending') {
+            return redirect()->route('vendor.pending');
+        }
+
+        // Step 4: All good, go to vendor dashboard
+        if ($user->status === 'approved') {
+    return redirect()->route('admin.dashboard'); // vendor bhi yahin aayega
+}
+
+
+        // Fallback
+        return redirect()->route('vendor.pending'); // default if unsure
+    }
+
+    // Default customer
+    return redirect()->route('customers.dashboard');
+}
 
     # redirect customer
     protected function redirectCustomer()

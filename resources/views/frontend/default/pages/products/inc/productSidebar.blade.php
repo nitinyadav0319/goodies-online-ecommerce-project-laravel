@@ -68,7 +68,71 @@
         </div>
     </div>
     <!--Filter by Price-->
+    <!--Filter by Age-->
+<div class="sidebar-widget age-filter-widget bg-white py-5 px-4 border-top">
+    <div class="widget-title d-flex">
+        <h6 class="mb-0 flex-shrink-0">{{ localize('Filter by Age') }}</h6>
+        <span class="hr-line w-100 position-relative d-block align-self-end ms-1"></span>
+    </div>
 
+    <form method="GET" action="{{ route('products.index') }}">
+        {{-- Preserve other filters --}}
+        <input type="hidden" name="search" value="{{ request()->search }}">
+        <input type="hidden" name="min_price" value="{{ request()->min_price }}">
+        <input type="hidden" name="max_price" value="{{ request()->max_price }}">
+        <input type="hidden" name="category_id" value="{{ request()->category_id }}">
+        <input type="hidden" name="tag_id" value="{{ request()->tag_id }}">
+
+        <div class="mt-4">
+            @foreach ($ageValues as $age)
+                <div class="form-check mb-2">
+                    <input class="form-check-input" type="checkbox" name="age[]" value="{{ $age }}"
+                        id="age_{{ $age }}" {{ in_array($age, (array)request()->age) ? 'checked' : '' }}>
+                    <label class="form-check-label" for="age_{{ $age }}">
+                        {{ $age }}
+                    </label>
+                </div>
+            @endforeach
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-sm mt-3">{{ localize('Apply') }}</button>
+    </form>
+</div>
+<!--Filter by Age-->
+
+            <!-- Filter by Size -->
+<div class="sidebar-widget size-filter-widget bg-white py-5 px-4 border-top">
+    <div class="widget-title d-flex">
+        <h6 class="mb-0 flex-shrink-0">{{ localize('Filter by Size') }}</h6>
+        <span class="hr-line w-100 position-relative d-block align-self-end ms-1"></span>
+    </div>
+
+    <form method="GET" action="{{ route('products.index') }}">
+        {{-- Preserve other filters --}}
+        <input type="hidden" name="search" value="{{ request()->search }}">
+        <input type="hidden" name="min_price" value="{{ request()->min_price }}">
+        <input type="hidden" name="max_price" value="{{ request()->max_price }}">
+        <input type="hidden" name="category_id" value="{{ request()->category_id }}">
+        <input type="hidden" name="tag_id" value="{{ request()->tag_id }}">
+
+        <div class="mt-4">
+            @foreach ($sizeValues as $size)
+                <div class="form-check mb-2">
+                    <input class="form-check-input" type="checkbox" name="size[]" value="{{ $size }}"
+                        id="size_{{ $size }}" {{ in_array($size, (array)request()->size) ? 'checked' : '' }}>
+                    <label class="form-check-label" for="size_{{ $size }}">
+                        {{ $size }}
+                    </label>
+                </div>
+            @endforeach
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-sm mt-3">{{ localize('Apply') }}</button>
+    </form>
+</div>
+<!-- Filter by Size -->
+
+        
     <!--Filter by Tags-->
     <div class="sidebar-widget tags-widget py-5 px-4 bg-white">
         <div class="widget-title d-flex">

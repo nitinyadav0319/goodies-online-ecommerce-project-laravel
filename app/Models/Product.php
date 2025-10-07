@@ -12,10 +12,20 @@ class Product extends Model
 
     protected $guarded = [];
 
-    public function scopeShop($query)
-    {
-        return $query->where('shop_id', Auth::user()->shop_id);
+   public function scopeShop($query)
+{
+    // Agar vendor hai to uska shop_id nikalo
+    if (auth()->check() && auth()->user()->hasRole('vendor')) {
+        $shop = \App\Models\Shop::where('user_id', auth()->id())->first();
+        if ($shop) {
+            return $query->where('shop_id', $shop->id);
+        }
     }
+
+    // Agar admin hai to sab dikhao
+    return $query;
+}
+
 
     public function scopeIsPublished($query)
     {
@@ -80,4 +90,5 @@ class Product extends Model
     {
         return $this->belongsToMany(Tag::class, 'product_tags', 'product_id', 'tag_id');
     }
+    
 }

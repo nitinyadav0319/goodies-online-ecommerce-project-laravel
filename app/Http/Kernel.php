@@ -72,7 +72,10 @@ class Kernel extends HttpKernel
         'signed' => \Illuminate\Routing\Middleware\ValidateSignature::class,
         'throttle' => \Illuminate\Routing\Middleware\ThrottleRequests::class,
         'verified' => \Illuminate\Auth\Middleware\EnsureEmailIsVerified::class,
-        // custom
+        'vendor.wizard' => \App\Http\Middleware\CheckVendorWizard::class,
+        'check.vendor' => \App\Http\Middleware\CheckVendor::class,
+         'check.vendor.status' => \App\Http\Middleware\CheckVendorStatus::class,
+            // custom
         'admin' => IsAdmin::class,
         'customer' => IsCustomer::class,
         'isBanned' => IsBanned::class,

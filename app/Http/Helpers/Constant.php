@@ -675,6 +675,10 @@ if (!function_exists('variationDiscountedPrice')) {
     // return discounted price of a variation
     function variationDiscountedPrice($product, $variation, $addTax = true)
     {
+
+         if (!$product) {
+        return 0; // ya koi default price
+    }
         $price = $variation->price;
 
         $discount_applicable = false;

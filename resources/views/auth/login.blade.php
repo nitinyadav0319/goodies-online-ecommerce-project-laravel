@@ -12,7 +12,9 @@
         <div class="container">
             <div class="row justify-content-center">
                 <div class="col-lg-5 col-12 tt-login-img"
-                    data-background="{{ staticAsset('frontend/default/assets/img/banner/banner2.jpg') }}"></div>
+     data-background="{{ uploadedAsset(getSetting('login_banner')) ?? staticAsset('frontend/default/assets/img/banner/banner2.jpg') }}">
+</div>
+
                 <div class="col-lg-5 col-12 bg-white d-flex p-0 tt-login-col shadow">
                     <form class="tt-login-form-wrap p-3 p-md-6 p-lg-6 py-7 w-100" action="{{ route('login') }}" method="POST"
                         id="login-form">
@@ -23,8 +25,10 @@
                         <!--        <img src="{{ uploadedAsset(getSetting('navbar_logo')) }}" alt="logo" style=" width: 50%;">-->
                         <!--    </a>-->
                         <!--</div>-->
-                        <h4 class="mb-4 h3">{{ localize('Welcome back to Abhinandan Online.') }}
-                        </h4>
+                        <h4 class="mb-4 h3">
+    {{ getSetting('login_title') ?? localize('Welcome back to KidFid.') }}
+</h4>
+
 
                         <div class="row g-3">
                             <div class="col-sm-12">
@@ -122,6 +126,12 @@
                         </div>
                         <p class="mb-0 fs-xs mt-3">{{ localize("Don't have an Account?") }} <a
                                 href="{{ route('register') }}">{{ localize('Sign Up') }}</a></p>
+
+                             <p class="mt-2">
+    Don't have an account? 
+    <a href="{{ route('register') }}">Register as Customer</a> |
+    <a href="{{ route('vendor.register') }}">Register as Vendor</a>
+</p>   
                     </form>
                 </div>
             </div>

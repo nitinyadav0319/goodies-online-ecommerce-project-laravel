@@ -24,6 +24,11 @@ class Brand extends Model
         return $brand_localizations != null && $brand_localizations->$entity ? $brand_localizations->$entity : $this->$entity;
     }
 
+    public function products()
+{
+    return $this->hasMany(\App\Models\Product::class, 'brand_id');
+}
+
     public function brand_localizations()
     {
         return $this->hasMany(BrandLocalization::class);

@@ -34,6 +34,15 @@ class OrdersController extends Controller
         $posOrder = 0;
 
         $orders = Order::latest();
+# Vendor specific filter
+// if(auth()->check() && auth()->user()->hasRole('vendor')) {
+//     $vendorShop = auth()->user()->vendorProfile; // ya $vendor_id
+//     $orders = $orders->where('vendor_id', auth()->id());
+// }
+if(auth()->check() && auth()->user()->hasRole('vendor')) {
+    $vendorProfileId = auth()->user()->vendorProfile->id; // ✅ vendor_profiles.id
+    $orders = $orders->where('vendor_id', $vendorProfileId);
+}
 
         # conditional 
         if ($request->search != null) {

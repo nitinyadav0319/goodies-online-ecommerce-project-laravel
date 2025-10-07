@@ -13,7 +13,7 @@
             <div class="row justify-content-center">
                 {{-- todo:: make banner dynamic --}}
                 <div class="col-lg-5 col-12 tt-login-img"
-                    data-background="{{ staticAsset('frontend/default/assets/img/banner/banner2.jpg') }}"></div>
+                    data-background="{{ staticAsset('frontend/default/assets/img/banner/banner2.jpeg') }}"></div>
                 <div class="col-lg-5 col-12 bg-white d-flex p-0 tt-login-col shadow">
                     <form class="tt-login-form-wrap p-3 p-md-6 p-lg-6 py-7 w-100 " action="{{ route('register') }}"
                         method="POST" id="login-form">

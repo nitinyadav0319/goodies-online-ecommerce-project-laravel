@@ -55,6 +55,45 @@ use App\Http\Controllers\Backend\Pos\PosController;
 use App\Http\Controllers\Backend\Roles\RolesController;
 use App\Http\Controllers\Backend\Reports\ReportsController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Backend\vendor\VendorController;
+use App\Http\Controllers\Backend\vendor\AdminVendorController;
+
+Route::get('/categories/{id}/products', [CategoriesController::class, 'products'])
+    ->name('category.products');
+
+
+    Route::prefix('admin')->middleware(['auth'])->name('admin.')->group(function() {
+    
+    // ✅ Vendor List page
+    Route::get('vendors/list', [VendorController::class, 'list'])
+        ->middleware('permission:view_vendor_list')
+        ->name('vendors.list');
+
+
+    // ✅ Vendor Show page
+    Route::get('vendors/{vendor}', [VendorController::class, 'show'])
+        ->middleware('permission:view_vendor_show')
+        ->name('vendors.show');
+});
+Route::prefix('admin')->middleware(['auth', 'admin'])->group(function () {
+    // ✅ Vendor Approval page (AdminVendorController)
+    Route::get('vendors', [AdminVendorController::class, 'index'])
+        ->middleware('permission:vendor_approval')
+        ->name('admin.vendors.index');
+
+    // ✅ Approve vendor
+    Route::post('vendors/{id}/approve', [AdminVendorController::class, 'approve'])
+        ->middleware('permission:vendor_approval')
+        ->name('admin.vendors.approve');
+
+    // ✅ Reject vendor
+    Route::post('vendors/{id}/reject', [AdminVendorController::class, 'reject'])
+        ->middleware('permission:vendor_approval')
+        ->name('admin.vendors.reject');
+});
+
+
+
 
 /*
 |--------------------------------------------------------------------------
@@ -66,6 +105,7 @@ use Illuminate\Support\Facades\Route;
 | contains the "web" middleware group. Now create something great!
 |
 */
+
 
 # variation to create product --> also used in vendor panel
 Route::group(['prefix' => 'backend'], function () {
@@ -83,7 +123,7 @@ Route::group(['prefix' => 'backend'], function () {
 
 
 Route::group(
-    ['prefix' => 'admin', 'middleware' => ['auth', 'admin']],
+    ['prefix' => 'admin', 'middleware' => ['auth', 'check.vendor','admin']],
     function () {
         # dashboard
         Route::get('/', [DashboardController::class, 'index'])->name('admin.dashboard');
@@ -450,6 +490,8 @@ Route::group(
 
             # homepage - featured products 
             Route::get('/homepage/featured-products', [FeaturedProductsController::class, 'index'])->name('admin.appearance.homepage.featuredProducts');
+            Route::post('/homepage/featured-products', [FeaturedProductsController::class, 'store'])->name('admin.appearance.homepage.featuredProducts.store');
+
 
             # homepage - top trending products 
             Route::get('/homepage/trending-products', [TopTrendingProductsController::class, 'index'])->name('admin.appearance.homepage.topTrendingProducts');

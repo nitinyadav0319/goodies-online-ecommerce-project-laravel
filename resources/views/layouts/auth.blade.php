@@ -39,6 +39,12 @@
         {!! RecaptchaV3::initJs() !!}
     @endif
     <!-- recaptcha -->
+     <body>
+    <div class="container">
+        @yield('content')
+    </div>
+</body>
+
 
 </head>
 

@@ -16,11 +16,11 @@ class IsAdmin
      */
     public function handle($request, Closure $next)
     {
-        if (Auth::check() && (Auth::user()->user_type == 'admin' || Auth::user()->user_type == 'staff')) {
-            return $next($request);
-        }
-        else{
-            abort(403);
-        }
+        if (Auth::check() && (Auth::user()->user_type == 'admin'  || Auth::user()->user_type == 'vendor')) {
+    return $next($request);
+} else {
+    abort(403);
+}
+
     }
 }

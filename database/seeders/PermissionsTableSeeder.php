@@ -198,7 +198,10 @@ class PermissionsTableSeeder extends Seeder
             array('id' => '137', 'name' => 'refund_requests', 'group_name' => 'refunds', 'guard_name' => 'web'),
             array('id' => '138', 'name' => 'approved_refunds', 'group_name' => 'refunds', 'guard_name' => 'web'),
             array('id' => '139', 'name' => 'rejected_refunds', 'group_name' => 'refunds', 'guard_name' => 'web'),
-
+            array('id' => '142', 'name' => 'vendor_approval', 'group_name' => 'vendors', 'guard_name' => 'web'),
+            array('id' => '143', 'name' => 'view_vendor_list', 'group_name' => 'vendors', 'guard_name' => 'web'),
+            array('id' => '143', 'name' => 'view_vendor_show', 'group_name' => 'vendors', 'guard_name' => 'web'),
+            
             // own staff
             array('id' => '140', 'name' => 'own_staff', 'group_name' => 'staffs', 'guard_name' => 'web'),
 
